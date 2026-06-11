@@ -130,3 +130,40 @@ export const ALL_COMMANDS: Command[] = [
     action: noop,
   },
 ];
+
+// Searches the commands using a word boundary prefix match
+export function searchCommands(query: string): Promise<Command[]> {
+  const delay = 150 + Math.random() * 600; // 150–750ms, varies per call
+  
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const trimmedQuery = query.trim().toLowerCase();
+      
+      if (trimmedQuery === "") {
+        // Return everything if query is empty
+        resolve(ALL_COMMANDS);
+        return;
+      }
+      
+      // split what the user typed into separate words
+      const tokens = trimmedQuery.split(/\s+/);
+      
+      const matched = ALL_COMMANDS.filter((c) => {
+        // combine label and keywords into a single haystack string
+        const haystack = [c.label, ...(c.keywords ?? [])].join(" ").toLowerCase();
+        
+        // split the haystack into words too
+        const haystackWords = haystack.split(/\s+/);
+        
+        // every token must match the start of at least one word in haystack
+        const allMatch = tokens.every(token =>
+          haystackWords.some(word => word.startsWith(token))
+        );
+        
+        return allMatch;
+      });
+      
+      resolve(matched);
+    }, delay);
+  });
+}
