@@ -14,7 +14,6 @@ export default function CommandPalette() {
 
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<Element | null>(null);
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
@@ -28,7 +27,10 @@ export default function CommandPalette() {
     groupedResults,
   } = useCommandPalette(open, searchCommands);
 
-  const onClose = () => setOpen(false);
+  const onClose = () => {
+    setOpen(false);
+    setQuery("");
+  };
 
   // Focus trap and opening logic
   useEffect(() => {
@@ -36,8 +38,7 @@ export default function CommandPalette() {
       // Save previously focused element to restore it later
       previousFocus.current = document.activeElement;
       
-      // Reset query so old results are not preserved
-      setQuery("");
+
       // Focus the input field right after the palette opens
       setTimeout(() => inputRef.current?.focus(), 0);
     } else {
@@ -116,7 +117,6 @@ export default function CommandPalette() {
           onClick={handleBackdropClick}
         >
           <div
-            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label="Command Palette"

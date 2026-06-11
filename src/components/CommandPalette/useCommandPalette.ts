@@ -15,9 +15,9 @@ export function useCommandPalette(
   // We use this ref to fix the race condition for slow network requests
   const reqId = useRef(0);
 
-  // Reset to idle state when opened or query is empty
+  // Reset to idle state when closed or query is empty
   useEffect(() => {
-    if (open && query.trim() === "") {
+    if (!open || query.trim() === "") {
       reqId.current++; // Invalidate any pending searches
       setStatus("idle");
       setResults([]);
